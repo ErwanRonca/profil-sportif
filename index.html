@@ -413,8 +413,9 @@ function fmt(q,v){
 function toText(){
  const now=new Date();const d=now.toLocaleDateString('fr-FR');
  let out=`# Questionnaire profil sportif — ${st.a.prenom||'sans prénom'} — ${d}\nStatut : ${st.status}\n`;
- S.forEach(sec=>{const lines=sec.qs.filter(q=>q.type!=='note'&&vis(q)&&answered(st.a[q.id])).map(q=>{const f=fmt(q,st.a[q.id]);return f?`- ${q.label} : ${f}`:''}).filter(Boolean);if(lines.length)out+=`\n## ${sec.title}\n${lines.join('\n')}\n`});
+ S.forEach(sec=>{const t=secText(sec);if(t)out+=`\n## ${sec.title}\n${t}\n`});
  return out}
+function secText(sec){return sec.qs.filter(q=>q.type!=='note'&&vis(q)&&answered(st.a[q.id])).map(q=>{const f=fmt(q,st.a[q.id]);return f?`- ${q.label} : ${f}`:''}).filter(Boolean).join('\n')}
 
 // ---------- Recap ----------
 let dbState='wait'; // wait | ok | off | ro
@@ -457,7 +458,7 @@ async function pushDb(){
  finally{dbBusy=false;if(dbAgain){dbAgain=false;pushDb()}}}
 let devId='';try{devId=localStorage.getItem('qp-dev')||'';if(!devId){devId=Math.random().toString(36).slice(2,10);localStorage.setItem('qp-dev',devId)}}catch(e){devId='anon'}
 let epTimer=null;
-async function postEndpoint(){if(!ENDPOINT)return false;try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:devId,prenom:st.a.prenom||'',status:st.status,updated:st.updated,texte:toText(),answers:st.a})});return true}catch(e){return false}}
+async function postEndpoint(){if(!ENDPOINT)return false;try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:devId,prenom:st.a.prenom||'',status:st.status,updated:st.updated,texte:toText(),sections:Object.fromEntries(S.map(sec=>[sec.id,secText(sec)])),answers:st.a})});return true}catch(e){return false}}
 async function initDb(){
  try{
   if(!window.claude||!window.claude.use){dbState='off';showSendStatus();return}
