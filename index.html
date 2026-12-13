@@ -65,7 +65,8 @@ input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px soli
 .loads input{text-align:center;padding:9px 6px}
 .loads .hd{font-size:13px;color:var(--mute);border:0;padding-bottom:0}
 .days .row{grid-template-columns:minmax(0,6em) minmax(0,1fr)}
-@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}.loads .row{grid-template-columns:minmax(0,1fr) 5.6em 4.8em}.days .row{grid-template-columns:minmax(0,4.5em) minmax(0,1fr)}}
+.kv .row{grid-template-columns:minmax(0,1fr) minmax(0,12em)}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}.kv .row{grid-template-columns:minmax(0,1fr) minmax(0,9em)}.loads .row{grid-template-columns:minmax(0,1fr) 5.6em 4.8em}.days .row{grid-template-columns:minmax(0,4.5em) minmax(0,1fr)}}
 .extra{margin-top:10px}
 nav.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
 nav.foot .wrap{display:flex;gap:10px;padding-block:10px}
@@ -127,18 +128,20 @@ const S=[
  s('poids_src','Ce poids, c’est…',['Une pesée récente (moins d’un mois)','Approximatif','Je préfère ne pas le donner']),
  t('metier','Ton métier'),
  s('metier_type','Dans ta journée de travail, tu es surtout…',['Assise','Debout ou en mouvement','Physique (port de charges)','Un mélange']),
- s('horaires','Tes horaires',['Fixes, en journée','Variables d’une semaine à l’autre','En partie en télétravail','Décalés, de nuit ou en postes']),
+ s('horaires','Tes horaires',['Fixes, en journée','Variables d’une semaine à l’autre','En partie en télétravail','Décalés, de nuit ou en postes'],{free:true}),
  t('horaires_detail','Tes horaires types',{ph:'ex. 9 h-18 h, mercredi après-midi libre'}),
  s('pas','Tes pas par jour, à peu près',['Moins de 5 000','5 000 à 8 000','8 000 à 12 000','Plus de 12 000','Je ne sais pas']),
  {id:'dispo',type:'days',label:'Quand peux-tu t’entraîner ?',help:'Touche les créneaux possibles, jour par jour.'},
+ ta('dispo_libre','Ça change selon les semaines ?',{help:'Planning qui tourne, semaines chargées, week-ends pris… explique ici.'}),
+ r('heures_sem','Ta semaine idéale : combien de temps d’entraînement au total ?',1,15,0.5,'h par semaine'),
  r('nb_seances','Combien de séances par semaine peux-tu tenir sur la durée ?',1,10,1,'séances'),
  s('duree','Durée idéale d’une séance',['45 min','1 h','1 h 15','1 h 30','Plus de 1 h 30']),
  s('double','Deux séances dans la même journée (ex. course le matin, muscu le soir) ?',['Oui, sans problème','De temps en temps','Non']),
- s('salle','Où t’entraînes-tu ?',['Salle de muscu classique','Salle avec espace fonctionnel ou cross-training','Box CrossFit ou Hyrox','À la maison']),
+ s('salle','Où t’entraînes-tu ?',['Salle de muscu classique','Salle avec espace fonctionnel ou cross-training','Box CrossFit ou Hyrox','À la maison'],{free:true,freeLab:'Autre, ou un projet (nouvelle salle, achat…)'}),
  t('salle_nom','Le nom de ta salle',{if:a=>a.salle&&a.salle!=='À la maison'}),
- m('materiel','Le matériel dont tu disposes',['Barre et disques','Rack à squat','Smith machine','Haltères lourds','Kettlebells','Leg curl assis','Leg curl allongé','Presse à cuisses','Machine hip thrust','Banc à lombaires (45°)','GHD','Câbles et poulies','Rameur','SkiErg','Sled (traîneau)','Wall ball','Sandbag','Vélo ou assault bike','Tapis de course','Escalier (stepmill)','Élastiques','Corde à sauter'],{help:'Coche tout ce qui existe, même si tu ne l’utilises pas.'}),
- m('maison','Et chez toi ?',['Rien','Haltères','Kettlebell','Élastiques','Tapis','Barre de traction','Vélo ou home trainer']),
- s('a_deux','T’entraîner avec Erwan ?',['Souvent, j’aime bien','Surtout pour préparer l’Hyrox','Plutôt seule, sauf exception']),
+ m('materiel','Le matériel dont tu disposes',['Barre et disques','Rack à squat','Smith machine','Haltères lourds','Kettlebells','Leg curl assis','Leg curl allongé','Presse à cuisses','Machine hip thrust','Banc à lombaires (45°)','GHD','Câbles et poulies','Rameur','SkiErg','Sled (traîneau)','Wall ball','Sandbag','Vélo ou assault bike','Tapis de course','Escalier (stepmill)','Élastiques','Corde à sauter'],{help:'Coche tout ce qui existe, même si tu ne l’utilises pas.',free:true}),
+ m('maison','Et chez toi ?',['Rien','Haltères','Kettlebell','Élastiques','Tapis','Barre de traction','Vélo ou home trainer'],{free:true,freeLab:'Autre, ou un achat prévu'}),
+ s('a_deux','T’entraîner avec Erwan ?',['Souvent, j’aime bien','Surtout pour préparer l’Hyrox','Plutôt seule, sauf exception'],{free:true}),
  LIBRE]},
 
 {id:'objectifs',title:'Tes objectifs',intro:'Ce que tu veux construire, et pour quand.',qs:[
@@ -150,11 +153,11 @@ const S=[
  sc('caisse','Ta caisse aujourd’hui',['Je m’essouffle vite','Inépuisable']),
  m('caisse_obj','Côté cardio, tu aimerais…',['Courir 5 km sans m’arrêter','Améliorer mon chrono sur 5 ou 10 km','Enchaîner les efforts sans exploser','Mieux récupérer entre les séries','Préparer un semi ou un trail']),
  note('L’Hyrox de Lyon, en double mixte avec Erwan.'),
- {id:'hyrox_date',type:'date',label:'La date de l’Hyrox (si tu l’as)'},
+ t('hyrox_date','La date de l’Hyrox',{def:'Du 12 au 16 mai 2027, à Eurexpo (notre jour de passage reste à confirmer)',help:'Pré-rempli : corrige si tu as plus précis.'}),
  s('hyrox_deja','Tu as déjà fait un Hyrox ?',['Jamais','Oui, en solo','Oui, en double','Oui, en relais']),
  t('hyrox_temps','Ton temps et ta catégorie',{if:a=>a.hyrox_deja&&a.hyrox_deja!=='Jamais',ph:'ex. 1 h 25, double mixte open'}),
- s('hyrox_vise','Pour Lyon, tu vises…',['Finir en prenant du plaisir','Finir sans marcher sur les runs','Un chrono précis','Le haut du classement']),
- t('hyrox_chrono','Le chrono visé',{if:a=>a.hyrox_vise==='Un chrono précis'||a.hyrox_vise==='Le haut du classement',ph:'ex. sous 1 h 20'}),
+ s('hyrox_vise','Pour Lyon, tu vises…',['Finir en prenant du plaisir','Finir sans marcher sur les runs','Un chrono précis','Le haut du classement'],{free:true}),
+ t('hyrox_chrono','Le chrono que tu vises, même approximatif',{ph:'ex. sous 1 h 20'}),
  s('hyrox_div','Catégorie',['Open (charges standard)','Pro (charges lourdes)','Je ne sais pas encore']),
  ta('echeances','D’autres échéances ?',{help:'Une course, des vacances, un événement, une période chargée au travail…'}),
  sc('motiv','Ta motivation en ce moment',['Au plus bas','À fond']),
@@ -166,6 +169,8 @@ const S=[
  s('course_ans','Et la course ?',['Je n’ai jamais vraiment couru','Moins d’un an','1 à 3 ans','Plus de 3 ans']),
  m('sports','Les sports que tu as pratiqués',['Danse','Gym ou acrobatie','Sport collectif','Ski','Tennis ou raquettes','Natation','Arts martiaux ou boxe','CrossFit','Vélo','Équitation','Yoga ou pilates','Trail ou rando','Athlétisme']),
  t('sports_det','Lesquels, combien d’années, à quel niveau ?',{if:a=>(a.sports||[]).length>0,ph:'ex. handball 8 ans en club, niveau régional'}),
+ {id:'perfs',type:'kv',label:'Tes perfs actuelles',help:'Pour mesurer ta caisse et ta force aujourd’hui. Remplis seulement ce que tu connais, même approximatif.',rows:[['5 km','ex. 29:00'],['10 km','ex. 1:02:00'],['Ta plus longue course','ex. semi en 2:15'],['Rameur 1000 m','ex. 4:30'],['SkiErg 1000 m','ex. 5:00'],['Pompes d’affilée','ex. 12'],['Tractions strictes','ex. 2'],['Gainage planche','ex. 1:30'],['Burpees en 1 min','ex. 15']]},
+ ta('perfs_autres','D’autres perfs à noter ?',{help:'Un test récent, un WOD, une course…'}),
  s('coach','Tu as déjà été suivie ?',['Jamais, je fais à ma façon','Programmes en ligne ou appli','Coach en salle ou en ligne','Club avec entraîneur']),
  ta('marche','Ce qui a bien marché pour toi',{help:'Un programme, un rythme, une ambiance, une période où tu as beaucoup progressé.'}),
  ta('marche_pas','Ce qui n’a pas marché, ou t’a fait arrêter'),
@@ -173,7 +178,7 @@ const S=[
  LIBRE]},
 
 {id:'muscu',title:'Musculation',intro:'Ta façon de t’entraîner aujourd’hui, et tes charges de référence.',qs:[
- s('split','Ton organisation actuelle',['Full body','Haut / bas','Push / pull / legs','Un groupe musculaire par jour','Pas d’organisation fixe','Pas de muscu en ce moment']),
+ s('split','Ton organisation actuelle',['Full body','Haut / bas','Push / pull / legs','Un groupe musculaire par jour','Pas d’organisation fixe','Pas de muscu en ce moment'],{free:true}),
  r('muscu_freq','Séances de muscu par semaine',0,7,1,'séances'),
  s('jambes_freq','Dont séances jambes',['0','1','2','3 ou plus']),
  {id:'charges',type:'loads',label:'Tes charges de référence',help:'Une charge avec laquelle tu fais environ 8 répétitions propres, et le nombre de reps. Laisse vide les exercices que tu ne fais pas.',rows:['Squat','Hip thrust','Soulevé de terre roumain (RDL)','Soulevé de terre','Presse à cuisses','Leg curl assis','Leg curl allongé','Fentes ou split squat (par main)','Développé couché','Tirage vertical','Rowing']},
@@ -191,18 +196,18 @@ const S=[
 
 {id:'ischios',title:'Tes ischios',intro:'Tu as du mal à les recruter : on veut comprendre où ça coince pour trouver les bons exercices.',qs:[
  sc('isc_sens','Quand tu travailles les ischios, tu les sens…',['Pas du tout','Brûlure nette']),
- m('isc_ou','Sur un soulevé de terre roumain (RDL), tu sens surtout…',['Les ischios','Les fessiers','Le bas du dos','Les mollets','L’avant des cuisses','Rien de précis','Je n’en fais pas']),
+ m('isc_ou','Sur un soulevé de terre roumain (RDL), tu sens surtout…',['Les ischios','Les fessiers','Le bas du dos','Les mollets','L’avant des cuisses','Rien de précis','Je n’en fais pas'],{free:true}),
  mx('isc_exos','Ce que tu as testé, et ce que tu ressens',['RDL','Leg curl allongé','Leg curl assis','Nordic curl','Good morning','GHD ou glute-ham raise','Hip thrust','Swing kettlebell','Pont fessier pieds surélevés','Soulevé jambes tendues'],['Jamais testé','Je ne sens rien','Un peu','Bien']),
  s('crampes','Des crampes pendant ces exercices ?',['Jamais','Parfois','Souvent','Presque à chaque leg curl']),
  m('crampes_ou','Où ça crampe ?',['Ischios','Mollets','Pieds','Fessiers'],{if:a=>a.crampes&&a.crampes!=='Jamais'}),
- m('compens','Pendant les exercices ischios, ça part plutôt dans…',['Les lombaires','Les fessiers','Les mollets','Le genou','Rien de tout ça']),
+ m('compens','Pendant les exercices ischios, ça part plutôt dans…',['Les lombaires','Les fessiers','Les mollets','Le genou','Rien de tout ça'],{free:true}),
  s('lombaires','Le bas du dos, ensuite ?',['Rien de particulier','Raide le lendemain','Parfois douloureux','Souvent douloureux'],{if:a=>has(a,'compens','Les lombaires')}),
  s('contracter','Allongée sur le ventre, tu ramènes le talon vers la fesse et tu serres : tu sens l’ischio se contracter ?',['Facilement','Difficilement','Pas du tout','Ça crampe tout de suite']),
  s('isc_souple','Tes ischios sont plutôt…',['Très souples','Normaux','Raides','Je ne sais pas']),
  s('pieds','Jambes tendues, en te penchant en avant, tu touches…',['Le sol, paumes à plat','Le sol du bout des doigts','Tes chevilles','Tes tibias ou moins']),
  s('isc_cotes','Une différence entre jambe droite et gauche ?',['Le côté opéré est plus faible','Le côté non opéré est plus faible','Pas de différence','Je ne sais pas']),
  s('isc_genou','Ton genou joue-t-il là-dedans ?',['Oui, j’évite certains exercices côté opéré','Oui, la sensation n’est pas la même des deux côtés','Non','Je ne sais pas']),
- m('isc_tech','Ce que tu as déjà essayé pour mieux les sentir',['Tempo lent à la descente','Pauses en bas','Pré-fatigue','Pointes de pied tirées vers soi','Charges plus légères','Rien de particulier']),
+ m('isc_tech','Ce que tu as déjà essayé pour mieux les sentir',['Tempo lent à la descente','Pauses en bas','Pré-fatigue','Pointes de pied tirées vers soi','Charges plus légères','Rien de particulier'],{free:true}),
  LIBRE]},
 
 {id:'cardio',title:'Course et cardio',intro:'Pour construire ta caisse avec ce que tu aimes, et sans ce que tu détestes.',qs:[
@@ -210,9 +215,7 @@ const S=[
  r('course_km','Kilomètres par semaine',0,60,1,'km',{if:a=>a.course_freq>0}),
  n('course_long','Ta plus longue sortie récente','km',{if:a=>a.course_freq>0}),
  t('allure_ef','Ton allure confortable, en parlant',{ph:'ex. 6:30 /km',help:'Si tu ne la connais pas, laisse vide.'}),
- t('rec_5','Ton meilleur 5 km',{ph:'ex. 28:30'}),
- t('rec_10','Ton meilleur 10 km',{ph:'ex. 59:00'}),
- t('rec_autres','D’autres courses ou chronos ?',{ph:'semi, trail, cross…'}),
+ t('rec_autres','Tes meilleurs chronos de course, si différents de tes perfs actuelles',{ph:'ex. 10 km en 58:00 en 2023'}),
  m('terrain','Où cours-tu ?',['Route','Chemins ou trail','Tapis','Piste','Côtes']),
  sc('course_aime','Tu aimes courir ?',['Je déteste','J’adore']),
  s('fractionne','Le fractionné et la vitesse',['J’aime ça','Ça passe','Je déteste','Jamais fait']),
@@ -339,7 +342,7 @@ function loadLocal(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');i
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 
 // ---------- Rendering ----------
-function opts(q,cls=''){const v=st.a[q.id];return '<div class="opts">'+q.o.map(o=>{const on=q.type==='m'?(v||[]).includes(o):v===o;return `<button type="button" class="opt ${cls}${on?' on':''}" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`}).join('')+'</div>'}
+function opts(q,cls=''){const v=st.a[q.id];const list=q.free?[...q.o,'Autre']:q.o;const isOn=q.type==='m'?(v||[]).includes('Autre'):v==='Autre';return '<div class="opts">'+list.map(o=>{const on=q.type==='m'?(v||[]).includes(o):v===o;const lab=o==='Autre'?(q.freeLab||'Autre, je précise'):o;return `<button type="button" class="opt ${cls}${on?' on':''}" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="${on}">${esc(lab)}</button>`}).join('')+'</div>'+(q.free&&isOn?`<input type="text" class="extra" id="f-${q.id}-autre" data-free="${q.id}" aria-label="Précise" placeholder="Précise ici" value="${esc(st.a[q.id+'_autre'])}">`:'')}
 function field(q){
  const v=st.a[q.id];
  switch(q.type){
@@ -353,6 +356,7 @@ function field(q){
  case 'days':{const d=v||{};return '<div class="grid days">'+DAYS.map(day=>`<div class="row"><b>${day.slice(0,3)}.</b><div class="opts">${['Matin','Midi','Soir'].map(c=>{const on=(d[day]||[]).includes(c);return `<button type="button" class="opt sm${on?' on':''}" data-q="${q.id}" data-day="${day}" data-v="${c}" aria-pressed="${on}">${c}</button>`}).join('')}</div></div>`).join('')+'</div>'}
  case 'mx':{const d=v||{};return '<div class="grid">'+q.rows.map(row=>`<div class="row"><b>${esc(row)}</b><div class="opts">${q.o.map(o=>{const on=d[row]===o;return `<button type="button" class="opt sm${on?' on':''}" data-q="${q.id}" data-row="${esc(row)}" data-v="${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`}).join('')}</div></div>`).join('')+'</div>'}
  case 'loads':{const d=v||{};return '<div class="grid loads"><div class="row hd"><span>Exercice</span><span>Charge (kg)</span><span>Reps</span></div>'+q.rows.map((row,i)=>{const x=d[row]||{};return `<div class="row"><b>${esc(row)}</b><input type="number" inputmode="decimal" id="f-${q.id}-${i}-kg" aria-label="${esc(row)} charge en kg" data-q="${q.id}" data-row="${esc(row)}" data-k="kg" value="${esc(x.kg)}"><input type="number" inputmode="numeric" id="f-${q.id}-${i}-reps" aria-label="${esc(row)} répétitions" data-q="${q.id}" data-row="${esc(row)}" data-k="reps" value="${esc(x.reps)}"></div>`}).join('')+'</div>'}
+ case 'kv':{const d=v||{};return '<div class="grid kv">'+q.rows.map(([row,ph],i)=>`<div class="row"><b>${esc(row)}</b><input type="text" id="f-${q.id}-${i}" aria-label="${esc(row)}" data-q="${q.id}" data-row="${esc(row)}" placeholder="${esc(ph)}" value="${esc(d[row])}"></div>`).join('')+'</div>'}
  case 'pains':{const d=v||{};return '<div class="opts">'+q.o.map(o=>{const on=o in d;return `<button type="button" class="opt${on?' on':''}" data-q="${q.id}" data-zone="${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`}).join('')+'</div><div class="grid extra">'+q.o.filter(o=>o in d).map(o=>`<div class="row"><b>${esc(o)}</b><div class="rng"><input type="range" min="0" max="10" step="1" id="f-${q.id}-${esc(o)}" data-q="${q.id}" data-pain="${esc(o)}" value="${d[o]??0}"><output>${d[o]??0}/10</output></div></div>`).join('')+'</div>'}
  }return ''}
 function fmtR(q,v){return (q.step<1?String(v).replace('.',','):v)+' '+q.unit}
@@ -394,7 +398,9 @@ function go(k){st.step=Math.max(0,Math.min(S.length+1,k));if(st.step>0)st.resume
 // ---------- Text export ----------
 function fmt(q,v){
  switch(q.type){
- case 'm':return v.join(', ');
+ case 'm':return v.map(x=>x==='Autre'&&st.a[q.id+'_autre']?'Autre : '+st.a[q.id+'_autre']:x).join(', ');
+ case 's':return v==='Autre'&&st.a[q.id+'_autre']?'Autre : '+st.a[q.id+'_autre']:v;
+ case 'kv':return q.rows.filter(([r])=>v[r]).map(([r])=>`\n    - ${r} : ${v[r]}`).join('');
  case 'sc':return v+'/10';
  case 'r':return fmtR(q,v);
  case 'n':return v+' '+q.unit;
@@ -496,10 +502,12 @@ view.addEventListener('click',async e=>{
  rerenderField(id);
  refreshVis();save();nav()});
 view.addEventListener('input',e=>{
- const el=e.target;const id=el.dataset.q;if(!id||st.step<1||st.step>S.length)return;
+ const el=e.target;if(el.dataset.free){const k=el.dataset.free+'_autre';if(el.value.trim())st.a[k]=el.value;else delete st.a[k];save();return}
+ const id=el.dataset.q;if(!id||st.step<1||st.step>S.length)return;
  const q=S[st.step-1].qs.find(x=>x.id===id);
  if(q.type==='r'){const v=+el.value;st.a[id]=v;const o=document.getElementById('o-'+id);o.className='';o.textContent=fmtR(q,v)}
  else if(q.type==='loads'){const d={...(st.a[id]||{})};const x={...(d[el.dataset.row]||{})};if(el.value)x[el.dataset.k]=el.value;else delete x[el.dataset.k];if(Object.keys(x).length)d[el.dataset.row]=x;else delete d[el.dataset.row];st.a[id]=d}
+ else if(q.type==='kv'){const d={...(st.a[id]||{})};if(el.value.trim())d[el.dataset.row]=el.value;else delete d[el.dataset.row];st.a[id]=d}
  else if(q.type==='pains'){const d={...(st.a[id]||{})};d[el.dataset.pain]=+el.value;st.a[id]=d;el.nextElementSibling.textContent=el.value+'/10'}
  else{if(el.value.trim()==='')delete st.a[id];else st.a[id]=el.value}
  refreshVis();save();nav()});
@@ -510,6 +518,7 @@ function start(data){
  const local=loadLocal();
  if(data&&data.a&&(!local||(data.updated||'')>=(local.updated||'')))st={...st,...data};else if(local)st={...st,...local};
  st.step=0;
+ if(!st.defs){S.forEach(sec=>sec.qs.forEach(q=>{if(q.def&&st.a[q.id]===undefined)st.a[q.id]=q.def}));st.defs=1;saveLocal()}
  render();
  initDb()}
 window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(st)));
