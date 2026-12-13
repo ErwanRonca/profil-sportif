@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ton profil sportif</title>
+<meta name="claude:search" content="Questionnaire de profil sportif en plusieurs étapes, à remplir sur téléphone ou ordinateur. On répond surtout par choix, échelles de 0 à 10 et curseurs, section par section, avec une barre d'avancement, une sauvegarde automatique et un récapitulatif à envoyer ou copier. Ressemble à un bilan initial ou un formulaire d'entrée de coaching sportif (onboarding).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#11151f);--ink:light-dark(#17181c,#eef0f5);--mute:light-dark(#5b6172,#a3aabb);
+--band:light-dark(#1d2b53,#0b1430);--bandink:#ffffff;--acc:#ff5a3c;--accink:#ffffff;
+--soft:light-dark(#eef2fb,#1b2233);--line:light-dark(#d5dbe8,#2d3549);--card:light-dark(#ffffff,#161b27);--ok:light-dark(#1f7a4d,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.08;margin:0}
+.pad{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:760px;margin:0 auto}
+header{background:var(--band);color:var(--bandink);position:sticky;top:0;z-index:5}
+header .wrap{padding-block:14px 12px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(22px,4vw,30px)}
+#save{font-size:13px;opacity:.85}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.18);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:6px;transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:13px;margin-top:6px;opacity:.9;gap:8px}
+.scroll{overflow-x:auto;display:flex;gap:6px;margin-top:10px;padding-bottom:4px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.scroll button{flex:none;border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--bandink);border-radius:20px;padding:6px 12px;font:500 13px Inter,sans-serif;cursor:pointer;min-height:34px}
+.scroll button.on{background:var(--acc);border-color:var(--acc)}
+.scroll button.done:not(.on){background:rgba(255,255,255,.14)}
+main .wrap{padding-block:22px 120px}
+.sec h2{font-size:clamp(28px,5vw,40px)}
+.sec .intro{color:var(--mute);margin:8px 0 18px;max-width:62ch}
+.q{border-top:1px solid var(--line);padding:18px 0}
+.q[hidden]{display:none}
+.q>label,.q>.lab{display:block;font-weight:600;margin-bottom:4px}
+.help{font-size:14px;color:var(--mute);margin:0 0 10px}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;margin:6px 0 4px}
+input[type=text],input[type=number],input[type=date],textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+textarea{min-height:96px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.unit{display:flex;align-items:center;gap:8px;max-width:240px}.unit span{color:var(--mute)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:22px;padding:9px 14px;font:15px Inter,sans-serif;cursor:pointer;min-height:44px;text-align:start}
+.opt.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.opt.sm{min-height:38px;padding:6px 11px;font-size:14px}
+.scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.scale .opt{padding:0;border-radius:10px;text-align:center;min-height:44px;font-weight:600}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px;gap:12px}
+.ends span:last-child{text-align:end}
+.rng{display:flex;align-items:center;gap:14px}
+.rng input{flex:1;accent-color:var(--acc);height:44px}
+.rng output{font:700 20px Outfit,sans-serif;min-width:5.5em;text-align:end}
+.rng output.empty{color:var(--mute);font-weight:500;font-size:15px}
+.grid{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px 12px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row>b{font-weight:500;font-size:15px}
+.row .opts{gap:6px}
+.loads .row{grid-template-columns:minmax(0,1fr) 6.5em 5.5em}
+.loads input{text-align:center;padding:9px 6px}
+.loads .hd{font-size:13px;color:var(--mute);border:0;padding-bottom:0}
+.days .row{grid-template-columns:minmax(0,6em) minmax(0,1fr)}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}.loads .row{grid-template-columns:minmax(0,1fr) 5.6em 4.8em}.days .row{grid-template-columns:minmax(0,4.5em) minmax(0,1fr)}}
+.extra{margin-top:10px}
+nav.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.foot .wrap{display:flex;gap:10px;padding-block:10px}
+.btn{font:600 16px Inter,sans-serif;border-radius:12px;padding:12px 18px;min-height:48px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--accink);flex:1}
+.btn[disabled]{opacity:.4;cursor:default}
+.hero{display:grid;gap:18px}
+.hero h2{font-size:clamp(32px,6vw,48px)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0}
+.steps div{background:var(--soft);border-radius:12px;padding:12px;font-size:14px;line-height:1.35}
+.steps b{display:block;font:700 26px Outfit,sans-serif;color:var(--acc)}
+.recap pre{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px;font:14px/1.5 ui-monospace,Consolas,monospace;max-height:420px;overflow:auto}
+.status{border-radius:12px;padding:14px;margin:12px 0;background:var(--soft)}
+.status.ok{border-left:4px solid var(--ok)}
+.status.warn{border-left:4px solid var(--acc)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.todo{font-size:15px;color:var(--mute)}
+.todo button{background:none;border:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer;padding:4px 2px;min-height:auto}
+textarea.copy{min-height:200px;font:13px ui-monospace,Consolas,monospace}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="pad"><div class="wrap">
+  <div class="top"><h1>Ton profil sportif</h1><span id="save">Sauvegarde automatique</span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="meta"><span id="pct">0 % complété</span><span id="where">Accueil</span></div>
+  <div class="scroll" id="chips"></div>
+</div></header>
+<main class="pad"><div class="wrap" id="view"><p>Chargement du questionnaire…</p></div></main>
+<nav class="foot pad"><div class="wrap">
+  <button class="btn" id="prev">Précédent</button>
+  <button class="btn main" id="next">Commencer</button>
+</div></nav>
+<script>
+{
+// Adresse du script Google (Apps Script) qui range les réponses dans un Google Sheet. Vide = partage par message.
+const ENDPOINT='';
+// ---------- Questions ----------
+const LIBRE={type:'ta',label:'Autre chose à préciser sur cette partie ?',help:'Écris librement, même en vrac.',libre:true};
+const s=(id,label,o,x={})=>({id,type:'s',label,o,...x});
+const m=(id,label,o,x={})=>({id,type:'m',label,o,...x});
+const sc=(id,label,l,x={})=>({id,type:'sc',label,l,...x});
+const t=(id,label,x={})=>({id,type:'t',label,...x});
+const n=(id,label,unit,x={})=>({id,type:'n',label,unit,...x});
+const ta=(id,label,x={})=>({id,type:'ta',label,...x});
+const r=(id,label,min,max,step,unit,x={})=>({id,type:'r',label,min,max,step,unit,...x});
+const mx=(id,label,rows,o,x={})=>({id,type:'mx',label,rows,o,...x});
+const note=(text,x={})=>({type:'note',text,...x});
+const has=(a,id,v)=>Array.isArray(a[id])&&a[id].includes(v);
+const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+
+const S=[
+{id:'toi',title:'Toi et ton quotidien',intro:'Pour caler les séances dans ta vraie vie, pas dans une vie idéale.',qs:[
+ t('prenom','Ton prénom (ou ton surnom)'),
+ n('age','Ton âge','ans'),
+ n('taille','Ta taille','cm'),
+ n('poids','Ton poids','kg',{help:'Facultatif. Laisse vide si tu préfères.'}),
+ s('poids_src','Ce poids, c’est…',['Une pesée récente (moins d’un mois)','Approximatif','Je préfère ne pas le donner']),
+ t('metier','Ton métier'),
+ s('metier_type','Dans ta journée de travail, tu es surtout…',['Assise','Debout ou en mouvement','Physique (port de charges)','Un mélange']),
+ s('horaires','Tes horaires',['Fixes, en journée','Variables d’une semaine à l’autre','En partie en télétravail','Décalés, de nuit ou en postes']),
+ t('horaires_detail','Tes horaires types',{ph:'ex. 9 h-18 h, mercredi après-midi libre'}),
+ s('pas','Tes pas par jour, à peu près',['Moins de 5 000','5 000 à 8 000','8 000 à 12 000','Plus de 12 000','Je ne sais pas']),
+ {id:'dispo',type:'days',label:'Quand peux-tu t’entraîner ?',help:'Touche les créneaux possibles, jour par jour.'},
+ r('nb_seances','Combien de séances par semaine peux-tu tenir sur la durée ?',1,10,1,'séances'),
+ s('duree','Durée idéale d’une séance',['45 min','1 h','1 h 15','1 h 30','Plus de 1 h 30']),
+ s('double','Deux séances dans la même journée (ex. course le matin, muscu le soir) ?',['Oui, sans problème','De temps en temps','Non']),
+ s('salle','Où t’entraînes-tu ?',['Salle de muscu classique','Salle avec espace fonctionnel ou cross-training','Box CrossFit ou Hyrox','À la maison']),
+ t('salle_nom','Le nom de ta salle',{if:a=>a.salle&&a.salle!=='À la maison'}),
+ m('materiel','Le matériel dont tu disposes',['Barre et disques','Rack à squat','Smith machine','Haltères lourds','Kettlebells','Leg curl assis','Leg curl allongé','Presse à cuisses','Machine hip thrust','Banc à lombaires (45°)','GHD','Câbles et poulies','Rameur','SkiErg','Sled (traîneau)','Wall ball','Sandbag','Vélo ou assault bike','Tapis de course','Escalier (stepmill)','Élastiques','Corde à sauter'],{help:'Coche tout ce qui existe, même si tu ne l’utilises pas.'}),
+ m('maison','Et chez toi ?',['Rien','Haltères','Kettlebell','Élastiques','Tapis','Barre de traction','Vélo ou home trainer']),
+ s('a_deux','T’entraîner avec Erwan ?',['Souvent, j’aime bien','Surtout pour préparer l’Hyrox','Plutôt seule, sauf exception']),
+ LIBRE]},
+
+{id:'objectifs',title:'Tes objectifs',intro:'Ce que tu veux construire, et pour quand.',qs:[
+ m('obj','Ce qui compte pour toi',['Prendre du muscle','Perdre du gras','Améliorer ma caisse','Réussir l’Hyrox','Devenir plus forte','Courir plus vite ou plus longtemps','Plus d’énergie au quotidien','Protéger mon genou'],{help:'Plusieurs choix possibles.'}),
+ s('obj1','Et s’il ne fallait en garder qu’un ?',['Prendre du muscle','Perdre du gras','Améliorer ma caisse','Réussir l’Hyrox','Devenir plus forte','Courir plus vite ou plus longtemps','Plus d’énergie au quotidien','Protéger mon genou']),
+ m('zones','Les zones à développer en priorité',['Fessiers','Ischios','Quadriceps','Mollets','Dos','Épaules','Bras','Abdos et taille','Pectoraux','La silhouette dans son ensemble']),
+ m('zones_non','Des zones que tu ne veux pas développer ?',['Aucune','Quadriceps','Mollets','Épaules','Bras','Dos','Trapèzes','Taille']),
+ s('vision','Physiquement, tu vises plutôt…',['Plus tonique et dessinée','Plus musclée, athlétique','Moins de gras, plus de muscle','Garder ma silhouette et gagner en performance']),
+ sc('caisse','Ta caisse aujourd’hui',['Je m’essouffle vite','Inépuisable']),
+ m('caisse_obj','Côté cardio, tu aimerais…',['Courir 5 km sans m’arrêter','Améliorer mon chrono sur 5 ou 10 km','Enchaîner les efforts sans exploser','Mieux récupérer entre les séries','Préparer un semi ou un trail']),
+ note('L’Hyrox de Lyon, en double mixte avec Erwan.'),
+ {id:'hyrox_date',type:'date',label:'La date de l’Hyrox (si tu l’as)'},
+ s('hyrox_deja','Tu as déjà fait un Hyrox ?',['Jamais','Oui, en solo','Oui, en double','Oui, en relais']),
+ t('hyrox_temps','Ton temps et ta catégorie',{if:a=>a.hyrox_deja&&a.hyrox_deja!=='Jamais',ph:'ex. 1 h 25, double mixte open'}),
+ s('hyrox_vise','Pour Lyon, tu vises…',['Finir en prenant du plaisir','Finir sans marcher sur les runs','Un chrono précis','Le haut du classement']),
+ t('hyrox_chrono','Le chrono visé',{if:a=>a.hyrox_vise==='Un chrono précis'||a.hyrox_vise==='Le haut du classement',ph:'ex. sous 1 h 20'}),
+ s('hyrox_div','Catégorie',['Open (charges standard)','Pro (charges lourdes)','Je ne sais pas encore']),
+ ta('echeances','D’autres échéances ?',{help:'Une course, des vacances, un événement, une période chargée au travail…'}),
+ sc('motiv','Ta motivation en ce moment',['Au plus bas','À fond']),
+ LIBRE]},
+
+{id:'histo',title:'Ton passé sportif',intro:'On part de ce que tu as déjà construit.',qs:[
+ s('muscu_ans','Depuis combien de temps fais-tu de la muscu ?',['Moins de 6 mois','6 mois à 1 an','1 à 3 ans','3 à 5 ans','Plus de 5 ans']),
+ s('muscu_reg','Avec quelle régularité ?',['Très régulière','Quelques pauses de quelques semaines','Par périodes, avec de longues coupures']),
+ s('course_ans','Et la course ?',['Je n’ai jamais vraiment couru','Moins d’un an','1 à 3 ans','Plus de 3 ans']),
+ m('sports','Les sports que tu as pratiqués',['Danse','Gym ou acrobatie','Sport collectif','Ski','Tennis ou raquettes','Natation','Arts martiaux ou boxe','CrossFit','Vélo','Équitation','Yoga ou pilates','Trail ou rando','Athlétisme']),
+ t('sports_det','Lesquels, combien d’années, à quel niveau ?',{if:a=>(a.sports||[]).length>0,ph:'ex. handball 8 ans en club, niveau régional'}),
+ s('coach','Tu as déjà été suivie ?',['Jamais, je fais à ma façon','Programmes en ligne ou appli','Coach en salle ou en ligne','Club avec entraîneur']),
+ ta('marche','Ce qui a bien marché pour toi',{help:'Un programme, un rythme, une ambiance, une période où tu as beaucoup progressé.'}),
+ ta('marche_pas','Ce qui n’a pas marché, ou t’a fait arrêter'),
+ ta('records','Tes records ou tes fiertés sportives'),
+ LIBRE]},
+
+{id:'muscu',title:'Musculation',intro:'Ta façon de t’entraîner aujourd’hui, et tes charges de référence.',qs:[
+ s('split','Ton organisation actuelle',['Full body','Haut / bas','Push / pull / legs','Un groupe musculaire par jour','Pas d’organisation fixe','Pas de muscu en ce moment']),
+ r('muscu_freq','Séances de muscu par semaine',0,7,1,'séances'),
+ s('jambes_freq','Dont séances jambes',['0','1','2','3 ou plus']),
+ {id:'charges',type:'loads',label:'Tes charges de référence',help:'Une charge avec laquelle tu fais environ 8 répétitions propres, et le nombre de reps. Laisse vide les exercices que tu ne fais pas.',rows:['Squat','Hip thrust','Soulevé de terre roumain (RDL)','Soulevé de terre','Presse à cuisses','Leg curl assis','Leg curl allongé','Fentes ou split squat (par main)','Développé couché','Tirage vertical','Rowing']},
+ s('rir','En général, tu arrêtes ta série…',['Loin de l’échec (4 reps ou plus en réserve)','Avec 2-3 reps en réserve','Avec 1 rep en réserve','À l’échec ou presque','Je ne sais pas l’évaluer']),
+ s('reps','Tu préfères travailler…',['Lourd, peu de reps (3-6)','Modéré (6-12)','Léger, beaucoup de reps (12-20+)','Un mélange']),
+ s('machines','Machines ou charges libres ?',['Plutôt machines','Plutôt charges libres','Les deux','Selon l’exercice']),
+ s('tractions','Les tractions',['Pas encore','Avec élastique ou machine','1 à 3 strictes','4 ou plus strictes']),
+ m('technique','Des exercices où tu doutes de ta technique ?',['Aucun','Squat','Hip thrust','RDL','Soulevé de terre','Fentes','Développé','Tractions']),
+ s('suivi','Tu notes tes charges ?',['Dans une appli','Sur un carnet','Dans ma tête','Pas du tout']),
+ t('appli','Quelle appli ?',{if:a=>a.suivi==='Dans une appli',ph:'ex. Hevy, Strong…'}),
+ sc('progres','Ta progression ces derniers mois',['Je stagne','Ça monte vite']),
+ ta('exos_aime','Les exercices que tu adores'),
+ ta('exos_deteste','Ceux que tu détestes, et pourquoi'),
+ LIBRE]},
+
+{id:'ischios',title:'Tes ischios',intro:'Tu as du mal à les recruter : on veut comprendre où ça coince pour trouver les bons exercices.',qs:[
+ sc('isc_sens','Quand tu travailles les ischios, tu les sens…',['Pas du tout','Brûlure nette']),
+ m('isc_ou','Sur un soulevé de terre roumain (RDL), tu sens surtout…',['Les ischios','Les fessiers','Le bas du dos','Les mollets','L’avant des cuisses','Rien de précis','Je n’en fais pas']),
+ mx('isc_exos','Ce que tu as testé, et ce que tu ressens',['RDL','Leg curl allongé','Leg curl assis','Nordic curl','Good morning','GHD ou glute-ham raise','Hip thrust','Swing kettlebell','Pont fessier pieds surélevés','Soulevé jambes tendues'],['Jamais testé','Je ne sens rien','Un peu','Bien']),
+ s('crampes','Des crampes pendant ces exercices ?',['Jamais','Parfois','Souvent','Presque à chaque leg curl']),
+ m('crampes_ou','Où ça crampe ?',['Ischios','Mollets','Pieds','Fessiers'],{if:a=>a.crampes&&a.crampes!=='Jamais'}),
+ m('compens','Pendant les exercices ischios, ça part plutôt dans…',['Les lombaires','Les fessiers','Les mollets','Le genou','Rien de tout ça']),
+ s('lombaires','Le bas du dos, ensuite ?',['Rien de particulier','Raide le lendemain','Parfois douloureux','Souvent douloureux'],{if:a=>has(a,'compens','Les lombaires')}),
+ s('contracter','Allongée sur le ventre, tu ramènes le talon vers la fesse et tu serres : tu sens l’ischio se contracter ?',['Facilement','Difficilement','Pas du tout','Ça crampe tout de suite']),
+ s('isc_souple','Tes ischios sont plutôt…',['Très souples','Normaux','Raides','Je ne sais pas']),
+ s('pieds','Jambes tendues, en te penchant en avant, tu touches…',['Le sol, paumes à plat','Le sol du bout des doigts','Tes chevilles','Tes tibias ou moins']),
+ s('isc_cotes','Une différence entre jambe droite et gauche ?',['Le côté opéré est plus faible','Le côté non opéré est plus faible','Pas de différence','Je ne sais pas']),
+ s('isc_genou','Ton genou joue-t-il là-dedans ?',['Oui, j’évite certains exercices côté opéré','Oui, la sensation n’est pas la même des deux côtés','Non','Je ne sais pas']),
+ m('isc_tech','Ce que tu as déjà essayé pour mieux les sentir',['Tempo lent à la descente','Pauses en bas','Pré-fatigue','Pointes de pied tirées vers soi','Charges plus légères','Rien de particulier']),
+ LIBRE]},
+
+{id:'cardio',title:'Course et cardio',intro:'Pour construire ta caisse avec ce que tu aimes, et sans ce que tu détestes.',qs:[
+ r('course_freq','Sorties course par semaine',0,7,1,'sorties'),
+ r('course_km','Kilomètres par semaine',0,60,1,'km',{if:a=>a.course_freq>0}),
+ n('course_long','Ta plus longue sortie récente','km',{if:a=>a.course_freq>0}),
+ t('allure_ef','Ton allure confortable, en parlant',{ph:'ex. 6:30 /km',help:'Si tu ne la connais pas, laisse vide.'}),
+ t('rec_5','Ton meilleur 5 km',{ph:'ex. 28:30'}),
+ t('rec_10','Ton meilleur 10 km',{ph:'ex. 59:00'}),
+ t('rec_autres','D’autres courses ou chronos ?',{ph:'semi, trail, cross…'}),
+ m('terrain','Où cours-tu ?',['Route','Chemins ou trail','Tapis','Piste','Côtes']),
+ sc('course_aime','Tu aimes courir ?',['Je déteste','J’adore']),
+ s('fractionne','Le fractionné et la vitesse',['J’aime ça','Ça passe','Je déteste','Jamais fait']),
+ s('montre','Ta montre',['Garmin','Apple Watch','Suunto','Coros','Polar','Autre','Pas de montre']),
+ t('montre_mod','Le modèle',{if:a=>a.montre&&a.montre!=='Pas de montre'}),
+ s('ceinture','Une ceinture cardio ?',['Oui','Non']),
+ n('fcmax','Ta fréquence cardiaque max, si tu la connais','bpm'),
+ n('fcrepos','Ta fréquence cardiaque au repos, si tu la connais','bpm'),
+ mx('machines_c','Les autres cardios',['Rameur','SkiErg','Escalier (stepmill)','Vélo ou spinning','Assault bike','Tapis incliné','Natation','Corde à sauter'],['J’adore','OK','Je n’aime pas','Non merci']),
+ t('cardio_genou','Un de ces cardios réveille ton genou ?',{ph:'lequel, et quand'}),
+ LIBRE]},
+
+{id:'hyrox',title:'Les stations Hyrox',intro:'8 km de course et 8 stations. Dis-nous où tu en es sur chacune.',qs:[
+ mx('stations','Ton expérience, station par station',['SkiErg','Sled push','Sled pull','Burpee broad jumps','Rameur','Farmers carry','Sandbag lunges','Wall balls'],['Jamais fait','Testé','À l’aise','Point fort']),
+ m('st_peur','Celles qui te font peur',['SkiErg','Sled push','Sled pull','Burpee broad jumps','Rameur','Farmers carry','Sandbag lunges','Wall balls','Aucune']),
+ m('st_genou','Celles qui te posent question pour ton genou',['Sled push','Sled pull','Burpee broad jumps','Sandbag lunges','Wall balls','Aucune']),
+ n('wb_max','Wall balls d’affilée (ballon de 4 kg)','reps',{help:'Une estimation suffit.'}),
+ s('run_apres','Courir 1 km juste après une station, ça donne…',['Ça va bien','Jambes lourdes mais je tiens','Très dur, je marche','Jamais essayé']),
+ s('st_seances','Des séances Hyrox ou fonctionnelles déjà faites ?',['Jamais','Quelques-unes','Régulièrement']),
+ s('repartition','En double, tu préfères…',['Partager chaque station à parts égales','Prendre plus sur mes points forts','Laisser le coach décider']),
+ LIBRE]},
+
+{id:'genou',title:'Ton genou et tes blessures',intro:'La partie la plus importante pour toi. Réponds comme tu peux : « je ne sais pas » est une vraie réponse.',qs:[
+ note('Ta rupture des croisés'),
+ s('lca_cote','Quel genou ?',['Gauche','Droit','Les deux']),
+ t('lca_date','Quand ?',{ph:'mois et année, ex. mars 2019'}),
+ t('lca_ctx','Comment c’est arrivé ?',{ph:'sport, geste…'}),
+ m('lca_assoc','D’autres lésions en même temps ?',['Ménisque','Ligament latéral (LLI)','Cartilage','Aucune','Je ne sais pas']),
+ s('lca_op','Opérée ?',['Oui','Non, rééducation seule']),
+ s('lca_greffe','Le type de greffe',['Ischio-jambiers (DIDT ou DT4)','Tendon rotulien (Kenneth-Jones)','Tendon quadricipital','Ligament artificiel','Je ne sais pas'],{if:a=>a.lca_op==='Oui',help:'Utile pour tes ischios : une greffe prélevée sur les ischios peut expliquer une partie du problème. Le compte rendu opératoire le dit.'}),
+ s('lca_reop','Une autre opération depuis ?',['Non','Oui (ménisque, matériel, reprise…)'],{if:a=>a.lca_op==='Oui'}),
+ s('reeduc','Durée de ta rééducation',['Moins de 3 mois','3 à 6 mois','6 à 9 mois','Plus de 9 mois']),
+ s('reeduc_fin','Ta rééducation s’est terminée…',['Avec des tests (isocinétique, sauts)','Sans test particulier','Je l’ai arrêtée avant la fin','Elle continue encore']),
+ s('retour','Ton retour au sport',['Au même niveau qu’avant','À un niveau plus bas','J’ai changé de sport','Pas vraiment revenue']),
+ sc('dl_genou','Douleur au genou dans la vie de tous les jours',['Aucune','Insupportable']),
+ sc('dl_genou_sport','Douleur au genou pendant ou après le sport',['Aucune','Insupportable']),
+ m('dl_quand','Elle apparaît plutôt…',['Squat profond','Fentes','Sauts et réceptions','Course','Escaliers','Changements de direction','Accroupie longtemps','Jambe tendue en force'],{if:a=>a.dl_genou>0||a.dl_genou_sport>0}),
+ s('instab','Le genou se dérobe ou lâche ?',['Jamais','Rarement','Parfois','Souvent']),
+ s('gonfle','Il gonfle ?',['Jamais','Après certains efforts','Souvent']),
+ sc('apprehension','Ton appréhension à l’idée de te reblesser',['Aucune','Très forte']),
+ m('evite','Les mouvements que tu évites',['Rien','Sauts','Pivots et changements de direction','Squat profond','Fentes','Course en descente','Sports collectifs','Ski']),
+ s('kine','Un kiné en ce moment ?',['Oui, régulièrement','De temps en temps','Non']),
+ s('genouillere','Une genouillère ?',['Jamais','Pour certaines séances','Toujours']),
+ note('Le reste du corps'),
+ {id:'douleurs',type:'pains',label:'Des douleurs en ce moment ?',help:'Touche les zones concernées, puis note-les sur 10.',o:['Autre genou','Hanche','Bas du dos','Nuque','Épaules','Coudes','Poignets','Tibias','Tendon d’Achille','Chevilles','Pieds']},
+ ta('bless_passees','D’autres blessures passées ?',{help:'Entorses, fractures, tendinites, périostites…'}),
+ mx('mobilite','Ta mobilité',['Squat profond talons au sol','Bras tendus au-dessus de la tête','Cheville (genou vers le mur)','Grand écart facial ou fente basse'],['Facile','Moyen','Difficile']),
+ s('echauff','Tu t’échauffes avant une séance ?',['Toujours, 10 min ou plus','Un peu','Rarement']),
+ t('sante','Un souci de santé ou un traitement à connaître ?',{help:'Facultatif.'}),
+ LIBRE]},
+
+{id:'recup',title:'Sommeil, stress et cycle',intro:'Ce qui se passe en dehors des séances compte autant que les séances.',qs:[
+ r('sommeil','Tes heures de sommeil par nuit',4,10,0.5,'h'),
+ sc('sommeil_q','La qualité de ton sommeil',['Très mauvaise','Excellente']),
+ s('reveils','Tu te réveilles la nuit ?',['Rarement','Une fois','Plusieurs fois']),
+ sc('stress','Ton stress en ce moment',['Zen','Débordée']),
+ sc('fatigue','Ta fatigue en ce moment',['En forme','Épuisée']),
+ s('courba','Tes courbatures durent…',['Moins d’un jour','1 à 2 jours','3 jours ou plus','Je n’en ai presque jamais']),
+ m('recup_prat','Ce que tu fais pour récupérer',['Étirements','Rouleau ou massage','Yoga ou mobilité','Sauna','Bain froid','Rien de particulier']),
+ s('off','Jours sans sport idéaux par semaine',['1','2','3','Plus']),
+ note('Les questions suivantes sur le cycle menstruel sont facultatives. Elles servent seulement à ajuster l’entraînement si tu le souhaites.'),
+ s('cycle_ok','Tu veux bien en parler ?',['Oui','Je préfère passer']),
+ s('contra','Contraception',['Pas de contraception hormonale','Pilule','Stérilet hormonal','Stérilet cuivre','Implant','Autre','Je préfère ne pas dire'],{if:a=>a.cycle_ok==='Oui'}),
+ s('cycle_reg','Ton cycle est…',['Régulier','Irrégulier','Pas de règles en ce moment','Je ne sais pas'],{if:a=>a.cycle_ok==='Oui'}),
+ sc('cycle_imp','Son impact sur ton entraînement',['Aucun','Très fort'],{if:a=>a.cycle_ok==='Oui'}),
+ m('cycle_sympt','Ce que tu remarques certains jours',['Fatigue','Douleurs ou crampes','Moins de force','Plus de faim','Moins de motivation','Rétention ou ballonnements','Sommeil perturbé','Rien de notable'],{if:a=>a.cycle_ok==='Oui'}),
+ s('cycle_phase','Une période où tu te sens plus forte ?',['Plutôt la première moitié du cycle','Plutôt la seconde moitié','Pas de différence','Je n’ai pas remarqué'],{if:a=>a.cycle_ok==='Oui'}),
+ s('cycle_adapt','Tu veux qu’on adapte le programme ?',['Oui, selon mes ressentis','Seulement les jours difficiles','Non, même programme'],{if:a=>a.cycle_ok==='Oui'}),
+ s('cycle_suivi','Tu suis ton cycle dans une appli ?',['Oui','Non'],{if:a=>a.cycle_ok==='Oui'}),
+ LIBRE]},
+
+{id:'nutrition',title:'Alimentation',intro:'Pas de jugement ici : on part de tes habitudes pour les faire travailler pour toi.',qs:[
+ s('repas','Combien de repas par jour ?',['2','3','3 plus des collations','Plus']),
+ s('ptidej','Le petit-déjeuner',['Toujours','Parfois','Jamais']),
+ s('midi','Le midi en semaine',['Gamelle maison','Cantine ou resto d’entreprise','Resto ou sandwich','Ça varie']),
+ s('cuisine','À la maison, qui cuisine ?',['Moi','Mon conjoint','À deux','Surtout des plats préparés']),
+ s('regime','Ton alimentation',['Omnivore','Flexitarienne','Pescétarienne','Végétarienne','Végane','Autre']),
+ s('prot','Tu manges assez de protéines ?',['Oui, je compte','Probablement','Sûrement pas assez','Aucune idée']),
+ m('prot_src','Tes sources de protéines',['Viande','Poisson','Œufs','Skyr, fromage blanc, yaourt','Légumineuses','Tofu ou tempeh','Protéine en poudre']),
+ sc('appetit','Ton appétit',['Petit','Énorme']),
+ s('avant','Avant une séance, il te faut…',['Un vrai repas','Une collation légère','Rien, je préfère à jeun','Je ne supporte rien']),
+ m('intol','Intolérances ou allergies',['Aucune','Lactose','Gluten','Intestins sensibles','Fruits à coque','Autre']),
+ t('intol_det','Précise',{if:a=>(a.intol||[]).some(x=>x!=='Aucune')}),
+ t('aime','Les aliments que tu adores'),
+ t('aime_pas','Ceux que tu ne veux pas voir dans ton assiette'),
+ s('eau','Ce que tu bois d’eau par jour',['Moins de 1 L','1 à 1,5 L','1,5 à 2 L','Plus de 2 L']),
+ s('alcool','L’alcool',['Jamais','Occasionnellement','1 à 3 verres par semaine','Plus']),
+ s('cafe','Le café ou le thé',['Aucun','1 à 2 par jour','3 ou plus par jour']),
+ m('compl','Des compléments ?',['Aucun','Protéine en poudre','Créatine','Fer','Vitamine D','Magnésium','Oméga-3','Multivitamines','Autre']),
+ s('bilan','Ta dernière prise de sang',['Moins d’un an','Plus d’un an','Je ne sais plus']),
+ t('carence','Une carence connue ?',{ph:'fer, ferritine, vitamine D…'}),
+ s('compo','Côté composition corporelle',['Prendre du muscle, même avec un peu de poids','Perdre du gras en gardant le muscle','Changer de silhouette à poids stable','Pas d’objectif de poids','Je ne sais pas']),
+ note('Quelques questions sur ton rapport à la nourriture, pour ne jamais te proposer quelque chose qui te pèse. Tu peux passer celles que tu veux.'),
+ sc('serein','Ton rapport à la nourriture est…',['Compliqué','Serein']),
+ m('rapport','Tu te reconnais dans…',['Je saute des repas sans le vouloir','Je culpabilise après certains repas','Compter me stresse','Je mange plus quand je suis stressée','J’ai traversé des périodes difficiles avec l’alimentation','Rien de tout ça','Je préfère ne pas répondre']),
+ s('suivi_alim','Suivre ce que tu manges',['Ça me va (appli ou photos)','Juste les grandes lignes','Pas de suivi chiffré']),
+ s('pesee','Te peser régulièrement',['Ça me va','De temps en temps','Je préfère ne pas me peser']),
+ LIBRE]},
+
+{id:'coaching',title:'Ton coaching idéal',intro:'Pour que le programme te ressemble.',qs:[
+ s('ton','Le ton que tu préfères',['Doux et encourageant','Direct, sans détour','Exigeant, qui pousse']),
+ s('detail','Le niveau de détail des séances',['L’essentiel : exos, séries, reps, charges','Avec les consignes techniques','Avec le pourquoi de chaque séance']),
+ m('recevoir','Où recevoir tes séances ?',['Dans mon agenda','Dans une appli de muscu','Sur ma montre (course)','Par message','Sur une page récap']),
+ s('point','Un point sur ta semaine…',['Chaque semaine','Toutes les deux semaines','Quand j’en ai besoin']),
+ s('variete','La variété',['Les mêmes exos, pour voir la progression','Un peu de variété','Beaucoup de variété']),
+ s('rate','Si une séance ne rentre pas dans ta journée',['Je veux une version courte','Je la décale moi-même','Je la saute sans culpabiliser']),
+ ta('coach_aime','Ce que tu aimes dans un entraînement'),
+ ta('coach_deteste','Ce que tu détestes'),
+ ta('refus','Ce que tu refuses absolument',{help:'Un exercice, un horaire, un régime, une façon de parler…'}),
+ ta('question','Une envie, une question, une crainte ?'),
+ LIBRE]}
+];
+S.forEach(sec=>sec.qs.forEach((q,i)=>{if(q.libre)sec.qs[i]={...q,id:sec.id+'_libre'}}));
+
+// ---------- State ----------
+const KEY='qp-profil-v1';
+let st={a:{},step:0,updated:'',status:'brouillon',sentAt:''};
+const view=document.getElementById('view');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vis=q=>!q.if||q.if(st.a);
+const answered=v=>v!==undefined&&v!==null&&v!==''&&!(Array.isArray(v)&&!v.length)&&!(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length);
+
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.a)return d}catch(e){}return null}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+
+// ---------- Rendering ----------
+function opts(q,cls=''){const v=st.a[q.id];return '<div class="opts">'+q.o.map(o=>{const on=q.type==='m'?(v||[]).includes(o):v===o;return `<button type="button" class="opt ${cls}${on?' on':''}" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`}).join('')+'</div>'}
+function field(q){
+ const v=st.a[q.id];
+ switch(q.type){
+ case 't':return `<input type="text" id="f-${q.id}" data-q="${q.id}" value="${esc(v)}" placeholder="${esc(q.ph||'')}">`;
+ case 'date':return `<input type="date" id="f-${q.id}" data-q="${q.id}" value="${esc(v)}" style="max-width:240px">`;
+ case 'n':return `<div class="unit"><input type="number" inputmode="decimal" id="f-${q.id}" data-q="${q.id}" value="${esc(v)}"><span>${q.unit}</span></div>`;
+ case 'ta':return `<textarea id="f-${q.id}" data-q="${q.id}">${esc(v)}</textarea>`;
+ case 's':case 'm':return opts(q);
+ case 'sc':return '<div class="scale">'+[...Array(11).keys()].map(i=>`<button type="button" class="opt${v===i?' on':''}" data-q="${q.id}" data-sc="${i}" aria-pressed="${v===i}" aria-label="${i} sur 10">${i}</button>`).join('')+`</div><div class="ends"><span>0 : ${q.l[0]}</span><span>10 : ${q.l[1]}</span></div>`;
+ case 'r':{const set=v!==undefined;const mid=set?v:Math.round((q.min+q.max)/2/q.step)*q.step;return `<div class="rng"><input type="range" id="f-${q.id}" data-q="${q.id}" min="${q.min}" max="${q.max}" step="${q.step}" value="${mid}"><output class="${set?'':'empty'}" id="o-${q.id}">${set?fmtR(q,v):'Fais glisser'}</output></div>`}
+ case 'days':{const d=v||{};return '<div class="grid days">'+DAYS.map(day=>`<div class="row"><b>${day.slice(0,3)}.</b><div class="opts">${['Matin','Midi','Soir'].map(c=>{const on=(d[day]||[]).includes(c);return `<button type="button" class="opt sm${on?' on':''}" data-q="${q.id}" data-day="${day}" data-v="${c}" aria-pressed="${on}">${c}</button>`}).join('')}</div></div>`).join('')+'</div>'}
+ case 'mx':{const d=v||{};return '<div class="grid">'+q.rows.map(row=>`<div class="row"><b>${esc(row)}</b><div class="opts">${q.o.map(o=>{const on=d[row]===o;return `<button type="button" class="opt sm${on?' on':''}" data-q="${q.id}" data-row="${esc(row)}" data-v="${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`}).join('')}</div></div>`).join('')+'</div>'}
+ case 'loads':{const d=v||{};return '<div class="grid loads"><div class="row hd"><span>Exercice</span><span>Charge (kg)</span><span>Reps</span></div>'+q.rows.map((row,i)=>{const x=d[row]||{};return `<div class="row"><b>${esc(row)}</b><input type="number" inputmode="decimal" id="f-${q.id}-${i}-kg" aria-label="${esc(row)} charge en kg" data-q="${q.id}" data-row="${esc(row)}" data-k="kg" value="${esc(x.kg)}"><input type="number" inputmode="numeric" id="f-${q.id}-${i}-reps" aria-label="${esc(row)} répétitions" data-q="${q.id}" data-row="${esc(row)}" data-k="reps" value="${esc(x.reps)}"></div>`}).join('')+'</div>'}
+ case 'pains':{const d=v||{};return '<div class="opts">'+q.o.map(o=>{const on=o in d;return `<button type="button" class="opt${on?' on':''}" data-q="${q.id}" data-zone="${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`}).join('')+'</div><div class="grid extra">'+q.o.filter(o=>o in d).map(o=>`<div class="row"><b>${esc(o)}</b><div class="rng"><input type="range" min="0" max="10" step="1" id="f-${q.id}-${esc(o)}" data-q="${q.id}" data-pain="${esc(o)}" value="${d[o]??0}"><output>${d[o]??0}/10</output></div></div>`).join('')+'</div>'}
+ }return ''}
+function fmtR(q,v){return (q.step<1?String(v).replace('.',','):v)+' '+q.unit}
+function qhtml(q,i){
+ if(q.type==='note')return `<div class="q" data-i="${i}"${vis(q)?'':' hidden'}><div class="note">${esc(q.text)}</div></div>`;
+ const lab=['t','n','ta','date','r'].includes(q.type)?`<label for="f-${q.id}">${esc(q.label)}</label>`:`<span class="lab">${esc(q.label)}</span>`;
+ return `<div class="q" id="q-${q.id}" data-i="${i}"${vis(q)?'':' hidden'}>${lab}${q.help?`<p class="help">${esc(q.help)}</p>`:''}<div class="fld">${field(q)}</div></div>`}
+
+function render(){
+ const k=st.step;
+ if(k===0){view.innerHTML=`<section class="hero"><h2>Bienvenue !</h2><p>Ce questionnaire sert à construire un programme vraiment fait pour toi : ton physique, ta caisse, l’Hyrox de Lyon, et ton genou. Plus tu en dis, plus le programme sera juste.</p>
+ <div class="steps"><div><b>11</b>courtes parties</div><div><b>25 min</b>environ, en plusieurs fois</div><div><b>Auto</b>sauvegarde à chaque clic</div></div>
+ <p class="help">Presque tout se fait en touchant des choix. Aucune question n’est obligatoire : passe celles qui ne te parlent pas. À la fin, tu relis et tu envoies.</p>
+ <p class="help">Tes réponses sont lues par Erwan et par le coach qui préparera ton programme, rien de plus.</p></section>`}
+ else if(k<=S.length){const sec=S[k-1];view.innerHTML=`<section class="sec"><h2>${esc(sec.title)}</h2><p class="intro">${esc(sec.intro)}</p>${sec.qs.map(qhtml).join('')}</section>`}
+ else renderRecap();
+ nav();window.scrollTo(0,0)}
+
+function refreshVis(){if(st.step<1||st.step>S.length)return;const sec=S[st.step-1];view.querySelectorAll('.q[data-i]').forEach(el=>{el.hidden=!vis(sec.qs[+el.dataset.i])})}
+function rerenderField(id){const sec=S[st.step-1];const q=sec&&sec.qs.find(x=>x.id===id);const box=document.querySelector(`#q-${id} .fld`);if(q&&box)box.innerHTML=field(q)}
+
+// ---------- Progress & nav ----------
+function secStats(sec){let tot=0,ok=0;sec.qs.forEach(q=>{if(q.type==='note'||q.libre||!vis(q))return;tot++;if(answered(st.a[q.id]))ok++});return{tot,ok}}
+function nav(){
+ let tot=0,ok=0;S.forEach(sec=>{const x=secStats(sec);tot+=x.tot;ok+=x.ok});
+ const p=tot?Math.round(ok*100/tot):0;
+ document.getElementById('bar').style.width=p+'%';
+ document.getElementById('pct').textContent=p+' % complété';
+ const k=st.step;document.getElementById('where').textContent=k===0?'Accueil':k>S.length?'Relire et envoyer':`Partie ${k} sur ${S.length}`;
+ const chips=['Accueil',...S.map(x=>x.title),'Envoyer'];
+ const c=document.getElementById('chips');
+ c.innerHTML=chips.map((x,i)=>{const sec=S[i-1];let done='';if(sec){const y=secStats(sec);if(y.tot&&y.ok/y.tot>=.6)done=' done'}return `<button type="button" data-go="${i}" class="${i===k?'on':''}${done}">${esc(x)}</button>`}).join('');
+ const on=c.querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
+ const prev=document.getElementById('prev'),next=document.getElementById('next');
+ prev.disabled=k===0;next.hidden=k>S.length;
+ next.textContent=k===0?(ok?'Reprendre':'Commencer'):k===S.length?'Relire et envoyer':'Suivant';}
+function go(k){st.step=Math.max(0,Math.min(S.length+1,k));if(st.step>0)st.resume=st.step;save(false);render()}
+
+// ---------- Text export ----------
+function fmt(q,v){
+ switch(q.type){
+ case 'm':return v.join(', ');
+ case 'sc':return v+'/10';
+ case 'r':return fmtR(q,v);
+ case 'n':return v+' '+q.unit;
+ case 'days':return DAYS.filter(d=>(v[d]||[]).length).map(d=>`${d} : ${v[d].join(', ')}`).map(x=>'\n    - '+x).join('');
+ case 'mx':return q.rows.filter(r=>v[r]).map(r=>`\n    - ${r} : ${v[r]}`).join('');
+ case 'loads':return q.rows.filter(r=>v[r]&&(v[r].kg||v[r].reps)).map(r=>`\n    - ${r} : ${v[r].kg||'?'} kg × ${v[r].reps||'?'}`).join('');
+ case 'pains':return Object.keys(v).map(z=>`${z} ${v[z]}/10`).join(', ');
+ case 'ta':return String(v).includes('\n')?'\n    '+String(v).trim().replace(/\n/g,'\n    '):v;
+ default:return v}}
+function toText(){
+ const now=new Date();const d=now.toLocaleDateString('fr-FR');
+ let out=`# Questionnaire profil sportif — ${st.a.prenom||'sans prénom'} — ${d}\nStatut : ${st.status}\n`;
+ S.forEach(sec=>{const lines=sec.qs.filter(q=>q.type!=='note'&&vis(q)&&answered(st.a[q.id])).map(q=>{const f=fmt(q,st.a[q.id]);return f?`- ${q.label} : ${f}`:''}).filter(Boolean);if(lines.length)out+=`\n## ${sec.title}\n${lines.join('\n')}\n`});
+ return out}
+
+// ---------- Recap ----------
+let dbState='wait'; // wait | ok | off | ro
+function renderRecap(){
+ const miss=S.map((sec,i)=>({sec,i,x:secStats(sec)})).filter(o=>o.x.tot&&o.x.ok/o.x.tot<.6);
+ const sent=st.status==='envoyé';
+ view.innerHTML=`<section class="sec recap"><h2>Relire et envoyer</h2>
+ <p class="intro">Voici tes réponses. Tu peux revenir sur n’importe quelle partie avant d’envoyer, et même après : un nouvel envoi remplace le précédent.</p>
+ ${miss.length?`<p class="todo">Parties encore peu remplies : ${miss.map(o=>`<button type="button" data-go="${o.i+1}">${esc(o.sec.title)}</button>`).join(' · ')}</p>`:''}
+ <div id="sendStatus"></div>
+ <div class="actions"><button type="button" class="btn main" id="send">${sent?'Renvoyer mes réponses':'Envoyer mes réponses'}</button><button type="button" class="btn" id="copy">Copier</button></div>
+ <textarea class="copy" id="copyBox" readonly hidden aria-label="Tes réponses en texte"></textarea>
+ <pre id="preview"></pre></section>`;
+ document.getElementById('preview').textContent=toText();
+ showSendStatus()}
+function showSendStatus(msg){
+ const el=document.getElementById('sendStatus');if(!el)return;
+ let cls='status',txt='';
+ if(msg){cls+=msg.ok?' ok':' warn';txt=msg.t}
+ else if(st.status==='envoyé'){cls+=' ok';txt=`Réponses envoyées le ${new Date(st.sentAt).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})}. Merci !`}
+ else if(dbState==='ok'){txt='Tes réponses sont déjà enregistrées en ligne au fur et à mesure. « Envoyer » prévient que tu as terminé.'}
+ else if(dbState==='wait'){txt='Connexion à l’enregistrement en ligne…'}
+ else if(ENDPOINT){txt='Touche « Envoyer » quand tu as fini : tes réponses partent directement à Erwan.'}
+ else{txt='Touche « Envoyer » pour les partager par message (WhatsApp, SMS, mail…) à Erwan. Sinon, « Copier » puis colle-les dans un message.'}
+ el.className=cls;el.textContent=txt}
+
+// ---------- Saving (local + online) ----------
+let db=null,ref=null,dbReady=false,dbBusy=false,dbAgain=false,timer=null,lastSaved='';
+const saveEl=document.getElementById('save');
+function setSave(t){saveEl.textContent=t}
+function save(changed=true){if(changed){st.updated=new Date().toISOString();if(ENDPOINT&&dbState!=='ok'){clearTimeout(epTimer);epTimer=setTimeout(postEndpoint,5000)}}saveLocal();if(changed){setSave(dbState==='ok'?'Enregistrement…':'Enregistré sur cet appareil');clearTimeout(timer);timer=setTimeout(pushDb,1500)}}
+async function pushDb(){
+ if(!dbReady||!ref||dbState!=='ok')return;
+ if(dbBusy){dbAgain=true;return}
+ const body={answers:st.a,status:st.status,updated:st.updated,sentAt:st.sentAt||'',prenom:st.a.prenom||'',texte:toText(),v:1};
+ const sig=JSON.stringify(body.answers)+body.status;if(sig===lastSaved){setSave('Enregistré en ligne');return}
+ dbBusy=true;
+ try{await ref.set(JSON.parse(JSON.stringify(body)));lastSaved=sig;setSave('Enregistré en ligne')}
+ catch(e){if(e&&e.code==='unavailable'){setTimeout(pushDb,1500+Math.random()*1500)}else{dbState='ro';setSave('Enregistré sur cet appareil');showSendStatus()}}
+ finally{dbBusy=false;if(dbAgain){dbAgain=false;pushDb()}}}
+let devId='';try{devId=localStorage.getItem('qp-dev')||'';if(!devId){devId=Math.random().toString(36).slice(2,10);localStorage.setItem('qp-dev',devId)}}catch(e){devId='anon'}
+let epTimer=null;
+async function postEndpoint(){if(!ENDPOINT)return false;try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:devId,prenom:st.a.prenom||'',status:st.status,updated:st.updated,texte:toText(),answers:st.a})});return true}catch(e){return false}}
+async function initDb(){
+ try{
+  if(!window.claude||!window.claude.use){dbState='off';showSendStatus();return}
+  const u=await window.claude.use('user');const uid=u?await u.id():null;
+  db=await window.claude.use('db');
+  if(!db||!uid){dbState='off';showSendStatus();return}
+  ref=db.doc('reponses/'+uid);
+  const snap=await Promise.race([ref.get(),new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),10000))]);
+  if(snap.exists){const d=snap.data();if(d&&d.updated&&(!st.updated||d.updated>st.updated)&&d.answers){st.a=JSON.parse(JSON.stringify(d.answers));st.status=d.status||st.status;st.sentAt=d.sentAt||'';st.updated=d.updated;saveLocal();render()}lastSaved=JSON.stringify(d.answers)+d.status}
+  dbReady=true;dbState='ok';setSave(snap.exists?'Enregistré en ligne':'Sauvegarde automatique');showSendStatus();
+  if(st.updated&&(!snap.exists||st.updated>(snap.data()||{}).updated))pushDb();
+ }catch(e){dbState='off';showSendStatus()}}
+
+// ---------- Events ----------
+document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+document.getElementById('prev').addEventListener('click',()=>go(st.step-1));
+const firstTodo=()=>{const i=S.findIndex(sec=>{const x=secStats(sec);return x.tot&&x.ok/x.tot<.6});return i<0?S.length+1:i+1};
+document.getElementById('next').addEventListener('click',()=>{if(st.step===0)go(st.resume||firstTodo());else go(st.step+1)});
+view.addEventListener('click',async e=>{
+ const g=e.target.closest('[data-go]');if(g){go(+g.dataset.go);return}
+ if(e.target.id==='send'){st.status='envoyé';st.sentAt=new Date().toISOString();save(true);clearTimeout(timer);
+  if(dbState==='ok'){await pushDb();showSendStatus(dbState==='ok'?{ok:true,t:'C’est envoyé ! Erwan et son coach ont tes réponses. Tu peux encore les modifier : elles se mettent à jour toutes seules.'}:null)}
+  else if(ENDPOINT){const ok=await postEndpoint();showSendStatus(ok?{ok:true,t:'C’est envoyé ! Erwan a tes réponses. Si tu les modifies, touche « Renvoyer ».'}:{ok:false,t:'L’envoi n’a pas marché (connexion ?). Réessaie, ou utilise « Copier ».'})}
+  else{const txt=toText();let done=false;if(navigator.share){try{await navigator.share({title:'Mon profil sportif',text:txt});done=true}catch(err){}}
+   if(done)showSendStatus({ok:true,t:'Envoyé ! Merci. Si tu modifies tes réponses, touche « Renvoyer ».'});
+   else{const box=document.getElementById('copyBox');try{await navigator.clipboard.writeText(txt);showSendStatus({ok:true,t:'Tes réponses sont copiées : colle-les dans un message à Erwan.'})}catch(err){box.hidden=false;box.value=txt;box.focus();box.select();showSendStatus({ok:false,t:'Copie le texte sélectionné ci-dessous et envoie-le à Erwan par message.'})}}}
+  document.getElementById('send').textContent='Renvoyer mes réponses';document.getElementById('preview').textContent=toText();return}
+ if(e.target.id==='copy'){const txt=toText();const box=document.getElementById('copyBox');
+  try{await navigator.clipboard.writeText(txt);showSendStatus({ok:true,t:'Copié ! Colle-le dans un message à Erwan.'})}
+  catch(err){box.hidden=false;box.value=txt;box.focus();box.select();showSendStatus({ok:false,t:'La copie automatique est bloquée ici : le texte est sélectionné ci-dessous, copie-le à la main.'})}return}
+ const b=e.target.closest('button[data-q]');if(!b)return;
+ const id=b.dataset.q,q=S[st.step-1].qs.find(x=>x.id===id);let v=st.a[id];
+ if(q.type==='s'){st.a[id]=v===b.dataset.v?undefined:b.dataset.v}
+ else if(q.type==='m'){const arr=[...(v||[])];const i=arr.indexOf(b.dataset.v);if(i>=0)arr.splice(i,1);else arr.push(b.dataset.v);
+  const excl=['Aucune','Aucun','Rien','Rien de tout ça','Je préfère ne pas répondre','Rien de particulier','Rien de notable','Je n’en fais pas'];
+  let out=arr;if(i<0){out=excl.includes(b.dataset.v)?[b.dataset.v]:arr.filter(x=>!excl.includes(x))}st.a[id]=out}
+ else if(q.type==='sc'){const x=+b.dataset.sc;st.a[id]=v===x?undefined:x}
+ else if(q.type==='days'){const d={...(v||{})};const arr=[...(d[b.dataset.day]||[])];const i=arr.indexOf(b.dataset.v);if(i>=0)arr.splice(i,1);else arr.push(b.dataset.v);d[b.dataset.day]=['Matin','Midi','Soir'].filter(x=>arr.includes(x));if(!d[b.dataset.day].length)delete d[b.dataset.day];st.a[id]=d}
+ else if(q.type==='mx'){const d={...(v||{})};const row=b.dataset.row;if(d[row]===b.dataset.v)delete d[row];else d[row]=b.dataset.v;st.a[id]=d}
+ else if(q.type==='pains'){const d={...(v||{})};const z=b.dataset.zone;if(z in d)delete d[z];else d[z]=3;st.a[id]=d}
+ if(st.a[id]===undefined)delete st.a[id];
+ rerenderField(id);
+ refreshVis();save();nav()});
+view.addEventListener('input',e=>{
+ const el=e.target;const id=el.dataset.q;if(!id||st.step<1||st.step>S.length)return;
+ const q=S[st.step-1].qs.find(x=>x.id===id);
+ if(q.type==='r'){const v=+el.value;st.a[id]=v;const o=document.getElementById('o-'+id);o.className='';o.textContent=fmtR(q,v)}
+ else if(q.type==='loads'){const d={...(st.a[id]||{})};const x={...(d[el.dataset.row]||{})};if(el.value)x[el.dataset.k]=el.value;else delete x[el.dataset.k];if(Object.keys(x).length)d[el.dataset.row]=x;else delete d[el.dataset.row];st.a[id]=d}
+ else if(q.type==='pains'){const d={...(st.a[id]||{})};d[el.dataset.pain]=+el.value;st.a[id]=d;el.nextElementSibling.textContent=el.value+'/10'}
+ else{if(el.value.trim()==='')delete st.a[id];else st.a[id]=el.value}
+ refreshVis();save();nav()});
+window.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight'&&st.step<=S.length)go(st.step+1);if(e.key==='ArrowLeft'&&st.step>0)go(st.step-1)});
+
+// ---------- Start ----------
+function start(data){
+ const local=loadLocal();
+ if(data&&data.a&&(!local||(data.updated||'')>=(local.updated||'')))st={...st,...data};else if(local)st={...st,...local};
+ st.step=0;
+ render();
+ initDb()}
+window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(st)));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
