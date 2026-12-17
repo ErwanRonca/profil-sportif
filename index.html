@@ -85,6 +85,10 @@ nav.foot .wrap{display:flex;gap:10px;padding-block:10px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 .todo{font-size:15px;color:var(--mute)}
 .todo button{background:none;border:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer;padding:4px 2px;min-height:auto}
+.cards{display:grid;gap:10px}
+.cards article{background:var(--soft);border-radius:12px;padding:14px 16px}
+.cards h3{font-size:19px;margin-bottom:6px}
+.cards p{margin:0;font-size:15px}
 textarea.copy{min-height:200px;font:13px ui-monospace,Consolas,monospace}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -330,6 +334,22 @@ const S=[
 ];
 S.forEach(sec=>sec.qs.forEach((q,i)=>{if(q.libre)sec.qs[i]={...q,id:sec.id+'_libre'}}));
 
+// ---------- La suite (retours et nouvelles questions) ----------
+// Le contenu est personnel : il vit dans le Google Sheet (onglet « Suite ») et n'est jamais écrit dans ce fichier public.
+let suite=null;
+function addSuite(d){
+ if(suite||!d||!Array.isArray(d.sections))return;
+ const old=S.length;suite=d;
+ d.sections.forEach(sec=>S.push({...sec,qs:sec.qs.map(q=>q.si?{...q,if:a=>has(a,q.si[0],q.si[1])||a[q.si[0]]===q.si[1]}:q)}));
+ if(st.step===0)render();else{if(st.step>old){st.step+=d.sections.length;render()}else nav()}}
+async function loadSuite(){if(!ENDPOINT||devId==='anon')return;try{const r=await fetch(ENDPOINT+'?id='+encodeURIComponent(devId));addSuite(JSON.parse(await r.text()))}catch(e){}}
+const suiteStep=()=>S.findIndex(x=>x.id.startsWith('suite'))+1;
+function suiteHome(){const R=suite.retours||{};const done=st.suiteSent===suite.v;
+ return `<section class="hero"><h2>${esc(R.titre||'La suite')}</h2><p>${esc(R.intro)}</p>
+ ${done?'<div class="status ok">Tes réponses à la suite sont parties. Merci ! Tu peux encore les modifier et les renvoyer.</div>':''}
+ <div class="cards">${(R.cartes||[]).map(c=>`<article><h3>${esc(c.t)}</h3><p>${esc(c.x)}</p></article>`).join('')}</div>
+ <p class="help">${esc(R.fin)}</p></section>`}
+
 // ---------- State ----------
 const KEY='qp-profil-v1';
 let st={a:{},step:0,updated:'',status:'brouillon',sentAt:''};
@@ -367,7 +387,8 @@ function qhtml(q,i){
 
 function render(){
  const k=st.step;
- if(k===0){view.innerHTML=`<section class="hero"><h2>Bienvenue !</h2><p>Ce questionnaire sert à construire un programme vraiment fait pour toi : ton physique, ta caisse, l’Hyrox de Lyon, et ton genou. Plus tu en dis, plus le programme sera juste.</p>
+ if(k===0&&suite)view.innerHTML=suiteHome();
+ else if(k===0){view.innerHTML=`<section class="hero"><h2>Bienvenue !</h2><p>Ce questionnaire sert à construire un programme vraiment fait pour toi : ton physique, ta caisse, l’Hyrox de Lyon, et ton genou. Plus tu en dis, plus le programme sera juste.</p>
  <div class="steps"><div><b>11</b>courtes parties</div><div><b>25 min</b>environ, en plusieurs fois</div><div><b>Auto</b>sauvegarde à chaque clic</div></div>
  <p class="help">Presque tout se fait en touchant des choix. Aucune question n’est obligatoire : passe celles qui ne te parlent pas. À la fin, tu relis et tu envoies.</p>
  <p class="help">Tes réponses sont lues par Erwan et par le coach qui préparera ton programme, rien de plus.</p></section>`}
@@ -392,7 +413,7 @@ function nav(){
  const on=c.querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
  const prev=document.getElementById('prev'),next=document.getElementById('next');
  prev.disabled=k===0;next.hidden=k>S.length;
- next.textContent=k===0?(ok?'Reprendre':'Commencer'):k===S.length?'Relire et envoyer':'Suivant';}
+ next.textContent=k===0?(suite?(st.suiteSent===suite.v?'Revoir mes réponses':'Répondre aux questions'):ok?'Reprendre':'Commencer'):k===S.length?'Relire et envoyer':'Suivant';}
 function go(k){st.step=Math.max(0,Math.min(S.length+1,k));if(st.step>0)st.resume=st.step;save(false);render()}
 
 // ---------- Text export ----------
@@ -435,6 +456,7 @@ function showSendStatus(msg){
  const el=document.getElementById('sendStatus');if(!el)return;
  let cls='status',txt='';
  if(msg){cls+=msg.ok?' ok':' warn';txt=msg.t}
+ else if(suite&&st.suiteSent!==suite.v){txt='Quand tu as répondu aux nouvelles questions, touche « Renvoyer mes réponses ».'}
  else if(st.status==='envoyé'){cls+=' ok';txt=`Réponses envoyées le ${new Date(st.sentAt).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})}. Merci !`}
  else if(dbState==='ok'){txt='Tes réponses sont déjà enregistrées en ligne au fur et à mesure. « Envoyer » prévient que tu as terminé.'}
  else if(dbState==='wait'){txt='Connexion à l’enregistrement en ligne…'}
@@ -476,10 +498,10 @@ async function initDb(){
 document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 document.getElementById('prev').addEventListener('click',()=>go(st.step-1));
 const firstTodo=()=>{const i=S.findIndex(sec=>{const x=secStats(sec);return x.tot&&x.ok/x.tot<.6});return i<0?S.length+1:i+1};
-document.getElementById('next').addEventListener('click',()=>{if(st.step===0)go(st.resume||firstTodo());else go(st.step+1)});
+document.getElementById('next').addEventListener('click',()=>{if(st.step===0)go(suite?suiteStep():st.resume||firstTodo());else go(st.step+1)});
 view.addEventListener('click',async e=>{
  const g=e.target.closest('[data-go]');if(g){go(+g.dataset.go);return}
- if(e.target.id==='send'){st.status='envoyé';st.sentAt=new Date().toISOString();save(true);clearTimeout(timer);
+ if(e.target.id==='send'){st.status='envoyé';st.sentAt=new Date().toISOString();if(suite)st.suiteSent=suite.v;save(true);clearTimeout(timer);
   if(dbState==='ok'){await pushDb();showSendStatus(dbState==='ok'?{ok:true,t:'C’est envoyé ! Erwan et son coach ont tes réponses. Tu peux encore les modifier : elles se mettent à jour toutes seules.'}:null)}
   else if(ENDPOINT){const ok=await postEndpoint();showSendStatus(ok?{ok:true,t:'C’est envoyé ! Erwan a tes réponses. Si tu les modifies, touche « Renvoyer ».'}:{ok:false,t:'L’envoi n’a pas marché (connexion ?). Réessaie, ou utilise « Copier ».'})}
   else{const txt=toText();let done=false;if(navigator.share){try{await navigator.share({title:'Mon profil sportif',text:txt});done=true}catch(err){}}
@@ -521,7 +543,7 @@ function start(data){
  st.step=0;
  if(!st.defs){S.forEach(sec=>sec.qs.forEach(q=>{if(q.def&&st.a[q.id]===undefined)st.a[q.id]=q.def}));st.defs=1;saveLocal()}
  render();
- initDb()}
+ initDb();loadSuite()}
 window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(st)));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
