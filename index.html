@@ -340,6 +340,7 @@ let suite=null;
 function addSuite(d){
  if(suite||!d||!Array.isArray(d.sections))return;
  const old=S.length;suite=d;
+ if(d.prenom&&!st.a.prenom){st.a.prenom=d.prenom;saveLocal()}
  d.sections.forEach(sec=>S.push({...sec,qs:sec.qs.map(q=>q.si?{...q,if:a=>has(a,q.si[0],q.si[1])||a[q.si[0]]===q.si[1]}:q)}));
  if(st.step===0)render();else{if(st.step>old){st.step+=d.sections.length;render()}else nav()}}
 async function loadSuite(){if(!ENDPOINT||devId==='anon')return;try{const r=await fetch(ENDPOINT+'?id='+encodeURIComponent(devId));addSuite(JSON.parse(await r.text()))}catch(e){}}
@@ -400,9 +401,10 @@ function refreshVis(){if(st.step<1||st.step>S.length)return;const sec=S[st.step-
 function rerenderField(id){const sec=S[st.step-1];const q=sec&&sec.qs.find(x=>x.id===id);const box=document.querySelector(`#q-${id} .fld`);if(q&&box)box.innerHTML=field(q)}
 
 // ---------- Progress & nav ----------
+const counted=()=>suite?S.filter(x=>x.id.startsWith('suite')):S;
 function secStats(sec){let tot=0,ok=0;sec.qs.forEach(q=>{if(q.type==='note'||q.libre||!vis(q))return;tot++;if(answered(st.a[q.id]))ok++});return{tot,ok}}
 function nav(){
- let tot=0,ok=0;S.forEach(sec=>{const x=secStats(sec);tot+=x.tot;ok+=x.ok});
+ let tot=0,ok=0;counted().forEach(sec=>{const x=secStats(sec);tot+=x.tot;ok+=x.ok});
  const p=tot?Math.round(ok*100/tot):0;
  document.getElementById('bar').style.width=p+'%';
  document.getElementById('pct').textContent=p+' % complété';
@@ -441,7 +443,7 @@ function secText(sec){return sec.qs.filter(q=>q.type!=='note'&&vis(q)&&answered(
 // ---------- Recap ----------
 let dbState='wait'; // wait | ok | off | ro
 function renderRecap(){
- const miss=S.map((sec,i)=>({sec,i,x:secStats(sec)})).filter(o=>o.x.tot&&o.x.ok/o.x.tot<.6);
+ const miss=S.map((sec,i)=>({sec,i,x:secStats(sec)})).filter(o=>counted().includes(o.sec)&&o.x.tot&&o.x.ok/o.x.tot<.6);
  const sent=st.status==='envoyé';
  view.innerHTML=`<section class="sec recap"><h2>Relire et envoyer</h2>
  <p class="intro">Voici tes réponses. Tu peux revenir sur n’importe quelle partie avant d’envoyer, et même après : un nouvel envoi remplace le précédent.</p>
@@ -478,7 +480,8 @@ async function pushDb(){
  try{await ref.set(JSON.parse(JSON.stringify(body)));lastSaved=sig;setSave('Enregistré en ligne')}
  catch(e){if(e&&e.code==='unavailable'){setTimeout(pushDb,1500+Math.random()*1500)}else{dbState='ro';setSave('Enregistré sur cet appareil');showSendStatus()}}
  finally{dbBusy=false;if(dbAgain){dbAgain=false;pushDb()}}}
-let devId='';try{devId=localStorage.getItem('qp-dev')||'';if(!devId){devId=Math.random().toString(36).slice(2,10);localStorage.setItem('qp-dev',devId)}}catch(e){devId='anon'}
+// Lien personnel « …/#c=<code> » : rattache ce navigateur à ce code (le # ne part jamais au serveur). Donner un code neuf, jamais celui d'une ligne déjà remplie : le script réécrit la ligne entière.
+let devId='';try{const lk=(location.hash.match(/[#&]c=([a-z0-9]{6,20})/)||[])[1];if(lk&&lk!==localStorage.getItem('qp-dev'))localStorage.setItem('qp-dev',lk);devId=localStorage.getItem('qp-dev')||'';if(!devId){devId=Math.random().toString(36).slice(2,10);localStorage.setItem('qp-dev',devId)}}catch(e){devId='anon'}
 let epTimer=null;
 async function postEndpoint(){if(!ENDPOINT)return false;try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:devId,prenom:st.a.prenom||'',status:st.status,updated:st.updated,texte:toText(),sections:Object.fromEntries(S.map(sec=>[sec.id,secText(sec)])),answers:st.a})});return true}catch(e){return false}}
 async function initDb(){
