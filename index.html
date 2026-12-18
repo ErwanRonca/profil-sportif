@@ -343,7 +343,10 @@ function addSuite(d){
  if(d.prenom&&!st.a.prenom){st.a.prenom=d.prenom;saveLocal()}
  d.sections.forEach(sec=>S.push({...sec,qs:sec.qs.map(q=>q.si?{...q,if:a=>has(a,q.si[0],q.si[1])||a[q.si[0]]===q.si[1]}:q)}));
  if(st.step===0)render();else{if(st.step>old){st.step+=d.sections.length;render()}else nav()}}
-async function loadSuite(){if(!ENDPOINT||devId==='anon')return;try{const r=await fetch(ENDPOINT+'?id='+encodeURIComponent(devId));addSuite(JSON.parse(await r.text()))}catch(e){}}
+let suiteState='';// '' | loading | error
+async function loadSuite(){if(!ENDPOINT||devId==='anon'||suite)return;if(LINK){suiteState='loading';if(st.step===0)render()}
+ let d=null;try{const ac=new AbortController();const to=setTimeout(()=>ac.abort(),25000);const r=await fetch(ENDPOINT+'?id='+encodeURIComponent(devId),{signal:ac.signal,cache:'no-store'});clearTimeout(to);d=JSON.parse(await r.text())}catch(e){}
+ if(d&&Array.isArray(d.sections)){suiteState='';addSuite(d)}else if(LINK){suiteState='error';if(st.step===0)render()}else suiteState=''}
 const suiteStep=()=>S.findIndex(x=>x.id.startsWith('suite'))+1;
 function suiteHome(){const R=suite.retours||{};const done=st.suiteSent===suite.v;
  return `<section class="hero"><h2>${esc(R.titre||'La suite')}</h2><p>${esc(R.intro)}</p>
@@ -389,6 +392,8 @@ function qhtml(q,i){
 function render(){
  const k=st.step;
  if(k===0&&suite)view.innerHTML=suiteHome();
+ else if(k===0&&suiteState==='loading')view.innerHTML='<section class="hero"><h2>Chargement de ta suite…</h2><p>Tes retours et tes nouvelles questions arrivent, ça peut prendre une dizaine de secondes.</p></section>';
+ else if(k===0&&suiteState==='error')view.innerHTML='<section class="hero"><h2>Ta suite ne s’est pas chargée</h2><div class="status warn">Le serveur n’a pas répondu, ou ce lien n’est pas le bon. Vérifie ta connexion, puis réessaie. Si ça ne marche toujours pas, préviens Erwan et envoie-lui une capture de cet écran.</div><div class="actions"><button type="button" class="btn main" id="retry">Réessayer</button></div></section>';
  else if(k===0){view.innerHTML=`<section class="hero"><h2>Bienvenue !</h2><p>Ce questionnaire sert à construire un programme vraiment fait pour toi : ton physique, ta caisse, l’Hyrox de Lyon, et ton genou. Plus tu en dis, plus le programme sera juste.</p>
  <div class="steps"><div><b>11</b>courtes parties</div><div><b>25 min</b>environ, en plusieurs fois</div><div><b>Auto</b>sauvegarde à chaque clic</div></div>
  <p class="help">Presque tout se fait en touchant des choix. Aucune question n’est obligatoire : passe celles qui ne te parlent pas. À la fin, tu relis et tu envoies.</p>
@@ -414,7 +419,7 @@ function nav(){
  c.innerHTML=chips.map((x,i)=>{const sec=S[i-1];let done='';if(sec){const y=secStats(sec);if(y.tot&&y.ok/y.tot>=.6)done=' done'}return `<button type="button" data-go="${i}" class="${i===k?'on':''}${done}">${esc(x)}</button>`}).join('');
  const on=c.querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
  const prev=document.getElementById('prev'),next=document.getElementById('next');
- prev.disabled=k===0;next.hidden=k>S.length;
+ prev.disabled=k===0;next.hidden=k>S.length||(k===0&&!suite&&!!suiteState);
  next.textContent=k===0?(suite?(st.suiteSent===suite.v?'Revoir mes réponses':'Répondre aux questions'):ok?'Reprendre':'Commencer'):k===S.length?'Relire et envoyer':'Suivant';}
 function go(k){st.step=Math.max(0,Math.min(S.length+1,k));if(st.step>0)st.resume=st.step;save(false);render()}
 
@@ -481,7 +486,8 @@ async function pushDb(){
  catch(e){if(e&&e.code==='unavailable'){setTimeout(pushDb,1500+Math.random()*1500)}else{dbState='ro';setSave('Enregistré sur cet appareil');showSendStatus()}}
  finally{dbBusy=false;if(dbAgain){dbAgain=false;pushDb()}}}
 // Lien personnel « …/#c=<code> » : rattache ce navigateur à ce code (le # ne part jamais au serveur). Donner un code neuf, jamais celui d'une ligne déjà remplie : le script réécrit la ligne entière.
-let devId='';try{const lk=(location.hash.match(/[#&]c=([a-z0-9]{6,20})/)||[])[1];if(lk&&lk!==localStorage.getItem('qp-dev'))localStorage.setItem('qp-dev',lk);devId=localStorage.getItem('qp-dev')||'';if(!devId){devId=Math.random().toString(36).slice(2,10);localStorage.setItem('qp-dev',devId)}}catch(e){devId='anon'}
+const LINK=(location.hash.match(/[#&]c=([a-z0-9]{6,20})/)||[])[1]||'';
+let devId=LINK;try{if(LINK)localStorage.setItem('qp-dev',LINK);else{devId=localStorage.getItem('qp-dev')||'';if(!devId){devId=Math.random().toString(36).slice(2,10);localStorage.setItem('qp-dev',devId)}}}catch(e){if(!devId)devId='anon'}
 let epTimer=null;
 async function postEndpoint(){if(!ENDPOINT)return false;try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:devId,prenom:st.a.prenom||'',status:st.status,updated:st.updated,texte:toText(),sections:Object.fromEntries(S.map(sec=>[sec.id,secText(sec)])),answers:st.a})});return true}catch(e){return false}}
 async function initDb(){
@@ -511,6 +517,7 @@ view.addEventListener('click',async e=>{
    if(done)showSendStatus({ok:true,t:'Envoyé ! Merci. Si tu modifies tes réponses, touche « Renvoyer ».'});
    else{const box=document.getElementById('copyBox');try{await navigator.clipboard.writeText(txt);showSendStatus({ok:true,t:'Tes réponses sont copiées : colle-les dans un message à Erwan.'})}catch(err){box.hidden=false;box.value=txt;box.focus();box.select();showSendStatus({ok:false,t:'Copie le texte sélectionné ci-dessous et envoie-le à Erwan par message.'})}}}
   document.getElementById('send').textContent='Renvoyer mes réponses';document.getElementById('preview').textContent=toText();return}
+ if(e.target.id==='retry'){loadSuite();return}
  if(e.target.id==='copy'){const txt=toText();const box=document.getElementById('copyBox');
   try{await navigator.clipboard.writeText(txt);showSendStatus({ok:true,t:'Copié ! Colle-le dans un message à Erwan.'})}
   catch(err){box.hidden=false;box.value=txt;box.focus();box.select();showSendStatus({ok:false,t:'La copie automatique est bloquée ici : le texte est sélectionné ci-dessous, copie-le à la main.'})}return}
@@ -543,7 +550,7 @@ window.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))retu
 function start(data){
  const local=loadLocal();
  if(data&&data.a&&(!local||(data.updated||'')>=(local.updated||'')))st={...st,...data};else if(local)st={...st,...local};
- st.step=0;
+ st.step=0;if(LINK&&ENDPOINT)suiteState='loading';
  if(!st.defs){S.forEach(sec=>sec.qs.forEach(q=>{if(q.def&&st.a[q.id]===undefined)st.a[q.id]=q.def}));st.defs=1;saveLocal()}
  render();
  initDb();loadSuite()}
