@@ -487,6 +487,8 @@ async function pushDb(){
  finally{dbBusy=false;if(dbAgain){dbAgain=false;pushDb()}}}
 // Lien personnel « …/#c=<code> » : rattache ce navigateur à ce code (le # ne part jamais au serveur). Donner un code neuf, jamais celui d'une ligne déjà remplie : le script réécrit la ligne entière.
 const LINK=(location.hash.match(/[#&]c=([a-z0-9]{6,20})/)||[])[1]||'';
+// Lien ouvert alors que la page l'était déjà : seul le # change, le navigateur ne recharge pas. On recharge.
+window.addEventListener('hashchange',()=>{if(((location.hash.match(/[#&]c=([a-z0-9]{6,20})/)||[])[1]||'')!==LINK)location.reload()});
 let devId=LINK;try{if(LINK)localStorage.setItem('qp-dev',LINK);else{devId=localStorage.getItem('qp-dev')||'';if(!devId){devId=Math.random().toString(36).slice(2,10);localStorage.setItem('qp-dev',devId)}}}catch(e){if(!devId)devId='anon'}
 let epTimer=null;
 async function postEndpoint(){if(!ENDPOINT)return false;try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:devId,prenom:st.a.prenom||'',status:st.status,updated:st.updated,texte:toText(),sections:Object.fromEntries(S.map(sec=>[sec.id,secText(sec)])),answers:st.a})});return true}catch(e){return false}}
